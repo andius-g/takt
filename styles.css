@@ -7,16 +7,16 @@
     --lightness: 44%;
     --asym-intensity: 0;
 
-    --text-color: hsl(calc(var(--hue-deg) - 125deg), 55%, 24%);
-    --bg-color: hsl(calc(var(--hue-deg) + 120deg), 42%, 95%);
-    --card-bg: hsl(calc(var(--hue-deg) + 120deg), 34%, 91%);
-    --subcard-bg: hsl(calc(var(--hue-deg) + 120deg), 36%, 96%);
-    --border-color: hsl(var(--hue-deg), 20%, 82%);
+    --text-color: oklch(34% 0.09 calc(var(--hue-deg) - 125deg));
+    --bg-color: oklch(96% 0.028 calc(var(--hue-deg) + 120deg));
+    --card-bg: oklch(92% 0.032 calc(var(--hue-deg) + 120deg));
+    --subcard-bg: oklch(97% 0.022 calc(var(--hue-deg) + 120deg));
+    --border-color: oklch(85% 0.03 var(--hue-deg));
 
-    --primary-color: hsl(var(--hue-deg), 72%, var(--lightness));
-    --primary-hover: hsl(var(--hue-deg), 76%, calc(var(--lightness) - 6%));
+    --primary-color: oklch(calc(var(--lightness) + 12%) 0.17 var(--hue-deg));
+    --primary-hover: oklch(calc(var(--lightness) + 6%) 0.18 var(--hue-deg));
 
-    --secondary-color: hsl(calc(var(--hue-deg) + 150deg), 72%, var(--lightness));
+    --secondary-color: oklch(calc(var(--lightness) + 12%) 0.17 calc(var(--hue-deg) + 150deg));
 
     --white: #ffffff;
     --box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
@@ -182,7 +182,7 @@ body {
     height: 100%;
     stroke: currentColor;
     fill: none;
-    stroke-width: 2.3;
+    stroke-width: var(--scribble-stroke, 2.05);
     stroke-linecap: round;
     stroke-linejoin: round;
     display: block;
@@ -298,6 +298,8 @@ body {
     border-radius: 50% !important;
     align-self: center;
     z-index: 10;
+    will-change: transform;
+    transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.28s ease;
     box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.26), 0 18px 36px rgba(0, 0, 0, 0.48);
 }
 .btn-welcome-action.is-round-drag.armed-finalize {

@@ -896,7 +896,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!orbModeActive) return;
         const dx = clientX - orbStartX;
         const dy = clientY - orbStartY;
-        btnWelcomeAction.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        btnWelcomeAction.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
 
         const prevDecision = orbArmedDecision;
         if (dy <= -PHI_THRESHOLD_PX) orbArmedDecision = "finalize";
@@ -971,6 +971,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const sizeJitter = 0.55 + rng() * 0.95;
             const finalPx = Math.round(basePx * sizeJitter);
             const alpha = (0.25 + rng() * 0.25).toFixed(2);
+            const svgScale = Math.max(0.5, finalPx / 36);
+            const strokeW = (2.05 / Math.pow(svgScale, 0.55)).toFixed(2);
 
             const node = document.createElement("div");
             node.className = "scatter-node";
@@ -979,6 +981,7 @@ document.addEventListener("DOMContentLoaded", () => {
             node.style.setProperty("--base-rot", `${rotDeg}deg`);
             node.style.setProperty("--icon-size", `${finalPx}px`);
             node.style.setProperty("--icon-alpha", alpha);
+            node.style.setProperty("--scribble-stroke", strokeW);
 
             node.innerHTML = `<div class="scatter-rot-wrap"><div class="scatter-anim-wrap">${makeScribbleSvg(iconObj)}</div></div>`;
 
@@ -1625,12 +1628,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!ctx) return;
         syncColorWheelCanvasSize();
         ctx.clearRect(0, 0, wheelCssSize, wheelCssSize);
+        const wheelL = Math.min(72, appLightness + 12);
         for (let angle = 0; angle < 360; angle++) {
             ctx.beginPath();
             ctx.moveTo(radius, radius);
             ctx.arc(radius, radius, radius, (angle - 0.5) * Math.PI / 180, (angle + 1.5) * Math.PI / 180);
             ctx.closePath();
-            ctx.fillStyle = `hsl(${angle}, 100%, ${appLightness}%)`;
+            ctx.fillStyle = `oklch(${wheelL}% 0.18 ${angle})`;
             ctx.fill();
         }
         drawWheelDot(appHue + 120, 4.5);
