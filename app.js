@@ -546,6 +546,7 @@ document.addEventListener("DOMContentLoaded", () => {
        ========================================================= */
     const welcomeOverlay = document.getElementById("welcome-overlay");
     const welcomeScatterField = document.getElementById("welcome-scatter-field");
+    const appBgScribbles = document.getElementById("app-bg-scribbles");
     const welcomeGreetingEl = document.getElementById("welcome-greeting");
     const welcomeDateSubEl = document.getElementById("welcome-date-sub");
     const welcomeBigClockEl = document.getElementById("welcome-big-clock");
@@ -993,6 +994,64 @@ document.addEventListener("DOMContentLoaded", () => {
 
             welcomeScatterField.appendChild(node);
             if (idx % 4 === 0) setTimeout(() => triggerNodeMicroAnim(node, "anim-pixel-spin"), 160 + idx * 75);
+        });
+        renderAppBgScribbles();
+    }
+
+    function renderAppBgScribbles() {
+        if (!appBgScribbles) return;
+        appBgScribbles.innerHTML = "";
+        if (selectedScribbles.length === 0) return;
+
+        const activeIcons = selectedScribbles
+            .map(id => SCRIBBLE_ICONS.find(ic => ic.id === id))
+            .filter(Boolean);
+        if (activeIcons.length === 0) return;
+
+        const todaySeed = parseInt(getTodayStr().replace(/-/g, ""), 10) + selectedScribbles.join("").length * 197 + 4219;
+        const rng = createSeededRng(todaySeed);
+
+        const sizeNorm = scribbleSizePct / 100;
+        const scaleFactor = 0.58 + Math.pow(sizeNorm, 1.15) * 1.78;
+        const basePx = Math.round(54 * scaleFactor);
+        const minDistPct = Math.max(7.2, 6.2 + sizeNorm * 7.5);
+        const targetCount = Math.max(10, Math.round(30 - sizeNorm * 15));
+
+        const placed = [];
+        let attempts = 0;
+        while (placed.length < targetCount && attempts < 600) {
+            attempts++;
+            const x = 4 + rng() * 92;
+            const y = 4 + rng() * 92;
+            let tooClose = false;
+            for (const pt of placed) {
+                const dx = (pt.x - x) * 0.65;
+                const dy = (pt.y - y);
+                if (Math.hypot(dx, dy) < minDistPct) { tooClose = true; break; }
+            }
+            if (tooClose) continue;
+            placed.push({ x, y });
+        }
+
+        placed.forEach((pt, idx) => {
+            const iconObj = activeIcons[idx % activeIcons.length];
+            const rotDeg = Math.round((rng() - 0.5) * 90);
+            const sizeJitter = 0.55 + rng() * 0.95;
+            const finalPx = Math.round(basePx * sizeJitter);
+            const alpha = (0.52 + rng() * 0.26).toFixed(2);
+            const svgScale = Math.max(0.5, finalPx / 36);
+            const strokeW = (2.05 / Math.pow(svgScale, 0.55)).toFixed(2);
+
+            const node = document.createElement("div");
+            node.className = "app-bg-scribble-node";
+            node.style.left = `${pt.x.toFixed(1)}%`;
+            node.style.top = `${pt.y.toFixed(1)}%`;
+            node.style.setProperty("--base-rot", `${rotDeg}deg`);
+            node.style.setProperty("--icon-size", `${finalPx}px`);
+            node.style.setProperty("--icon-alpha", alpha);
+            node.style.setProperty("--scribble-stroke", strokeW);
+            node.innerHTML = makeScribbleSvg(iconObj);
+            appBgScribbles.appendChild(node);
         });
     }
 
@@ -1624,21 +1683,43 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.stroke();
     }
 
+    let wheelCacheCanvas = null;
+    let wheelCacheLightness = null;
+    let wheelCacheDpr = null;
+
+    function ensureWheelCache(dpr) {
+        const wheelL = Math.min(72, appLightness + 12);
+        if (wheelCacheCanvas && wheelCacheLightness === wheelL && wheelCacheDpr === dpr) return;
+        if (!wheelCacheCanvas) wheelCacheCanvas = document.createElement("canvas");
+        wheelCacheCanvas.width = Math.round(wheelCssSize * dpr);
+        wheelCacheCanvas.height = Math.round(wheelCssSize * dpr);
+        const cctx = wheelCacheCanvas.getContext("2d");
+        if (!cctx) return;
+        cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cctx.clearRect(0, 0, wheelCssSize, wheelCssSize);
+        for (let angle = 0; angle < 360; angle++) {
+            cctx.beginPath();
+            cctx.moveTo(radius, radius);
+            cctx.arc(radius, radius, radius, (angle - 0.5) * Math.PI / 180, (angle + 1.5) * Math.PI / 180);
+            cctx.closePath();
+            cctx.fillStyle = `oklch(${wheelL}% 0.18 ${angle})`;
+            cctx.fill();
+        }
+        wheelCacheLightness = wheelL;
+        wheelCacheDpr = dpr;
+    }
+
     function drawColorWheel() {
         if (!ctx) return;
         syncColorWheelCanvasSize();
+        const dpr = Math.min(3, window.devicePixelRatio || 1);
+        ensureWheelCache(dpr);
         ctx.clearRect(0, 0, wheelCssSize, wheelCssSize);
-        const wheelL = Math.min(72, appLightness + 12);
-        for (let angle = 0; angle < 360; angle++) {
-            ctx.beginPath();
-            ctx.moveTo(radius, radius);
-            ctx.arc(radius, radius, radius, (angle - 0.5) * Math.PI / 180, (angle + 1.5) * Math.PI / 180);
-            ctx.closePath();
-            ctx.fillStyle = `oklch(${wheelL}% 0.18 ${angle})`;
-            ctx.fill();
+        if (wheelCacheCanvas) {
+            ctx.drawImage(wheelCacheCanvas, 0, 0, wheelCssSize, wheelCssSize);
         }
         drawWheelDot(appHue + 120, 4.5);
-        drawWheelDot(appHue + 150, 4.5);
+        drawWheelDot(appHue + 240, 4.5);
         drawWheelDot(appHue, 8);
     }
 

@@ -3,7 +3,7 @@ const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css?v=211",
-  "./vendor/jspdf.umd.min.js?v=421",
+  "./jspdf.umd.min.js?v=421",
   "./scribbles.js?v=211",
   "./holidays-nds.js?v=211",
   "./phrases.js?v=211",

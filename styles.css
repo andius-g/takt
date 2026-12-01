@@ -16,7 +16,7 @@
     --primary-color: oklch(calc(var(--lightness) + 12%) 0.17 var(--hue-deg));
     --primary-hover: oklch(calc(var(--lightness) + 6%) 0.18 var(--hue-deg));
 
-    --secondary-color: oklch(calc(var(--lightness) + 12%) 0.17 calc(var(--hue-deg) + 150deg));
+    --secondary-color: oklch(calc(var(--lightness) + 12%) 0.17 calc(var(--hue-deg) + 240deg));
 
     --white: #ffffff;
     --box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
@@ -98,6 +98,33 @@ body {
     pointer-events: none;
 }
 
+.app-bg-scribbles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.app-bg-scribble-node {
+    position: absolute;
+    transform: translate(-50%, -50%) rotate(var(--base-rot, 0deg));
+    width: var(--icon-size, 52px);
+    height: var(--icon-size, 52px);
+    color: #ffffff;
+    opacity: var(--icon-alpha, 0.65);
+    pointer-events: none;
+}
+.app-bg-scribble-node svg {
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: var(--scribble-stroke, 2.05);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: block;
+}
+
 /* =========================================================
    SCREEN 1: START (KOMMEN / GEHEN) + TOP-DOWN-STARTSEQUENZ
    ========================================================= */
@@ -111,9 +138,9 @@ body {
     align-items: center;
     padding: calc(env(safe-area-inset-top, 16px) + 18px) 22px calc(env(safe-area-inset-bottom, 20px) + 14px);
     background:
-        radial-gradient(circle at 18% 16%, hsla(var(--hue-deg), 72%, 44%, 0.42) 0%, transparent 56%),
-        radial-gradient(circle at 86% 84%, hsla(calc(var(--hue-deg) + 150deg), 68%, 42%, 0.34) 0%, transparent 58%),
-        linear-gradient(155deg, hsl(var(--hue-deg), 44%, 22%) 0%, hsl(var(--hue-deg), 48%, 12%) 100%);
+        radial-gradient(circle at 18% 16%, oklch(56% 0.17 var(--hue-deg) / 0.42) 0%, transparent 56%),
+        radial-gradient(circle at 86% 84%, oklch(54% 0.16 calc(var(--hue-deg) + 240deg) / 0.34) 0%, transparent 58%),
+        linear-gradient(155deg, oklch(34% 0.09 var(--hue-deg)) 0%, oklch(22% 0.08 var(--hue-deg)) 100%);
     color: #ffffff;
     text-align: center;
     overflow: hidden;
@@ -418,6 +445,8 @@ body {
    HAUPT-APP CONTAINER (SCREEN 2, 3 & 4)
    ========================================================= */
 .container {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 480px;
     height: 100%;
@@ -693,11 +722,11 @@ body {
 .kg-pill.is-active {
     border-color: var(--primary-color);
     background-color: var(--white);
-    box-shadow: 0 0 0 3px hsla(var(--hue-deg), 72%, var(--lightness), 0.18);
+    box-shadow: 0 0 0 3px oklch(calc(var(--lightness) + 12%) 0.17 var(--hue-deg) / 0.18);
 }
 .kg-pill.pill-end.is-active {
     border-color: var(--secondary-color);
-    box-shadow: 0 0 0 3px hsla(calc(var(--hue-deg) + 150deg), 72%, var(--lightness), 0.18);
+    box-shadow: 0 0 0 3px oklch(calc(var(--lightness) + 12%) 0.17 calc(var(--hue-deg) + 240deg) / 0.18);
 }
 .kg-pill.is-invalid {
     border-color: #d93030 !important;
