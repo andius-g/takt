@@ -1,68 +1,32 @@
-# Stempeluhr (PWA) v1.22
+# ⏱️ Stempeluhr & Wochenübersicht (v2.0.9)
 
-Eine moderne, progressive Web-App zur mobilen Arbeitszeiterfassung mit widgetbasiertem Startbildschirm, animierten Scribbles, automatischen Pausenabzügen, Gleitzeit-Ampelkonto (GBV § 5) und PDF-Monatsexport.
+Offline-fähige **Progressive Web App (PWA)** zur Erfassung von Arbeitszeiten, Pausen, Gleitzeitsaldo und Monatsnachweisen – optimiert für Smartphone-Touch und statisches Hosting (z. B. GitHub Pages).
 
 ---
 
-## 📁 Projektstruktur
+## ✨ Funktionen
+
+- **Start-Screen & 4-Wege-Wischsteuerung:** Schnelles Ein- und Ausstempeln (*Kommen* / *Gehen* inkl. Feierabend-Orb), Statusanzeige, rotierende Sprüche, Hintergrund-Scribbles sowie optionale Live-Widgets (*Sollzeit-Pille* & *Pausenwächter*).
+- **Tagesansicht („Uhr“):** Manuelle Erfassung und Korrektur mehrerer Zeitblöcke (`K` / `G` im Format `hh:mm` mit Plausibilitätsprüfung), Raucherpausen-Zähler sowie Netto- und Saldo-Berechnung.
+- **Wochenübersicht & GLZ-Ampel:** Wochenansicht (Mo–So) mit KW-Navigation, Tages-Editor (*Arbeit*, *Urlaub*, *Krank*, *Feiertag*, *Frei*), Feiertagserkennung (Niedersachsen) und GLZ-Ampelkonto (GBV § 5).
+- **Design & Tastatur:** Stufenlose Farbharmonie, klassisches oder asymmetrisches Design, wählbares App-Icon (*Blau* / *Rosé*), Push-Pausenvorwarnung sowie ausgelagerte App- oder System-Zahlentastatur.
+- **Offline, Backup & PDF:** Lokale Datenspeicherung (`localStorage`), JSON-Backup/Restore und DIN-A4-Monats-PDF-Export (komplett offline mit lokal gebündeltem `jsPDF`).
+
+---
+
+## 📁 Dateien
 
 ```text
-stempeluhr/
-├── index.html                   # Haupt-Einstiegsseite (PWA Shell) mit Home-Navigation
-├── style.css                    # Gesamte Stylesheets, Themes & Animationen
-├── app.js                       # Vollständige Applikations-, Berechnungs- & Navigationslogik
-├── sw.js                        # Service Worker für Offline-Fähigkeit & Caching (v1.22)
-├── manifest.json                # Web App Manifest für Installation (iOS / Android / Desktop)
-├── favicon.png                  # App-Icon (64x64)
-├── icon-192.png                 # PWA-Icon (192x192)
-├── icon-512.png                 # PWA-Icon (512x512)
-├── stempeluhr.standalone.html   # Autarke Einzeldatei (läuft direkt via file://)
-└── README.md                    # Dokumentation
+├── index.html                  # Hauptstruktur & Views
+├── styles.css                  # Layout, Farbharmonie & Design-Modi
+├── app.js                      # Kernlogik (Stempeln, Wochenansicht, GLZ, Gesten)
+├── keypad.js                   # Modul: Zahlentastatur & Uhrzeit-Validierung
+├── phrases.js                  # Modul: Begrüßungs- und Abschiedssprüche
+├── scribbles.js                # Modul: 32 SVG-Hintergrundmotive
+├── holidays-nds.js             # Modul: Feiertage Niedersachsen (dynamisch)
+├── pdf-export.js               # Modul: DIN-A4-Monatsübersicht (jsPDF)
+├── vendor/jspdf.umd.min.js     # Lokales jsPDF-Bundle (v4.2.1)
+├── sw.js                       # Service Worker für Offline-Caching
+├── manifest*.json              # PWA-Manifeste (Blau / Rosé)
+└── favicon*.png                # App-Icons
 ```
-
----
-
-## 🧭 Navigation zwischen den Bildschirmen
-
-Die App besitzt drei Hauptansichten, zwischen denen du sowohl per Button als auch per Wischgeste nahtlos wechseln kannst:
-
-```
-[ Stempeluhr / Menü ]  <═════>  [ Startbildschirm (Home & Scribbles) ]  <═════>  [ Wochenbilanz ]
-```
-
-### 1. Auf dem Startbildschirm (Home & Scribbles):
-* **Wischen nach links (`←`):** Öffnet das **Stempelmenü** (Zeiterfassung / Zeitblöcke).
-* **Wischen nach rechts (`→`):** Öffnet die **Wochenbilanz** (Kalenderwoche).
-* **Wischen nach oben (`↑`):** Schaltet auf Modus **Kommen**.
-* **Wischen nach unten (`↓`):** Schaltet auf Modus **Gehen**.
-* **Klick auf das Widget `Menü →`:** Wechselt direkt ins Menü.
-* **Klick auf das Widget `Stempel-Action`:** Stempelt sofort (Kommen oder Gehen).
-* **Klick auf die Modus-Pille oben:** Schaltet zwischen Kommen und Gehen um.
-
-### 2. In der Haupt-App (Stempelmenü & Wochenbilanz):
-* **Home-Button (`⌂`) im Header:** Bringt dich **jederzeit direkt zurück auf den Startbildschirm** mit deinen Scribbles!
-* **Klick auf den Titel „Stempeluhr“:** Bringt dich ebenfalls direkt zum Startbildschirm.
-* **Wischgeste zurück zum Startbildschirm:**
-  * Im Stempelmenü: **Wischen nach rechts (`→`)** führt zurück zum Startbildschirm.
-  * In der Wochenbilanz: **Wischen nach links (`←`)** führt zurück zum Startbildschirm.
-  * Von ganz oben nach unten ziehen (Pull-Down): Führt ebenfalls zurück zum Startbildschirm.
-* **Wechseln zwischen Menü & Woche:**
-  * Im Header: Klick auf das Kalender-/Uhr-Icon (`btn-toggle-view`).
-  * Per Geste: Im Menü nach links wischen (`←`) bzw. in der Woche nach rechts wischen (`→`).
-
----
-
-## 🚀 Starten & Ausführen
-
-### Lokaler Webserver (PWA-Betrieb):
-```bash
-cd /Users/andreas/.gemini/antigravity/scratch/stempeluhr
-python3 -m http.server 8000
-```
-Anschließend im Browser öffnen: **`http://localhost:8000`**
-
-### GitHub Pages / Smartphone-Installation:
-1. Den Inhalt des Ordners in dein GitHub-Repository pushen.
-2. In den Repository-Einstellungen unter **Pages** den Branch `main` (Root `/`) auswählen.
-3. Auf dem Smartphone aufrufen und im Browsermenü auf **„Zum Home-Bildschirm hinzufügen“** tippen.
-4. *Hinweis zum PWA-Cache:* Nach einem Update in den Einstellungen der App auf **„↻ Update erzwingen“** tippen, um sofort die neuste Version (v1.22) zu laden.
