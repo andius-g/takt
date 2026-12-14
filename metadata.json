@@ -1,0 +1,6 @@
+{
+  "name": "Stempeluhr & Wochenübersicht",
+  "description": "Offline-fähige Zeiterfassungs-App mit Stempeluhr, ArbZG-Pausenregel, Niedersachsen-Feiertagen, Gleitzeit-Ampel, JSON-Backup und DIN-A4-PDF-Export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

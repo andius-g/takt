@@ -1,0 +1,215 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function parentUserOwnedByRequester(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    // Validation Blueprint: UserSettings
+    function isValidUserSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'userName', 'phrasesEnabled',
+          'phraseGreetingSelected', 'phraseFarewellSelected',
+          'phraseGreetingCustom', 'phraseFarewellCustom',
+          'sollHours', 'sollMinutes', 'weeklyHours',
+          'glzBaseHours', 'glzBaseDate',
+          'pauseNotifyEnabled', 'pauseNotifyLeadMins',
+          'sollWidgetEnabled', 'sollWidgetMode',
+          'pauseWatcherEnabled', 'pauseWatcherMode',
+          'keyboardMode', 'isSmoker', 'smokeMinutesPerBreak',
+          'appStyleMode', 'appAsymIntensity', 'appHue', 'appLightness',
+          'selectedScribbles', 'scribbleSizePct', 'appIconTheme',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'userName', 'phrasesEnabled',
+          'phraseGreetingSelected', 'phraseFarewellSelected',
+          'phraseGreetingCustom', 'phraseFarewellCustom',
+          'sollHours', 'sollMinutes', 'weeklyHours',
+          'glzBaseHours', 'glzBaseDate',
+          'pauseNotifyEnabled', 'pauseNotifyLeadMins',
+          'sollWidgetEnabled', 'sollWidgetMode',
+          'pauseWatcherEnabled', 'pauseWatcherMode',
+          'keyboardMode', 'isSmoker', 'smokeMinutesPerBreak',
+          'appStyleMode', 'appAsymIntensity', 'appHue', 'appLightness',
+          'selectedScribbles', 'scribbleSizePct', 'appIconTheme',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.userName is string && data.userName.size() <= 60
+        && data.phrasesEnabled is bool
+        && data.phraseGreetingSelected is string && data.phraseGreetingSelected.size() <= 140
+        && data.phraseFarewellSelected is string && data.phraseFarewellSelected.size() <= 140
+        && data.phraseGreetingCustom is string && data.phraseGreetingCustom.size() <= 140
+        && data.phraseFarewellCustom is string && data.phraseFarewellCustom.size() <= 140
+        && data.sollHours is number && data.sollHours >= 0 && data.sollHours <= 24
+        && data.sollMinutes is number && data.sollMinutes >= 0 && data.sollMinutes <= 59
+        && data.weeklyHours is number && data.weeklyHours >= 1 && data.weeklyHours <= 48
+        && data.glzBaseHours is number && data.glzBaseHours >= -500 && data.glzBaseHours <= 500
+        && data.glzBaseDate is string && data.glzBaseDate.size() <= 10 && data.glzBaseDate.matches('^(\\d{4}-\\d{2}-\\d{2})?$')
+        && data.pauseNotifyEnabled is bool
+        && data.pauseNotifyLeadMins is number && data.pauseNotifyLeadMins >= 1 && data.pauseNotifyLeadMins <= 60
+        && data.sollWidgetEnabled is bool
+        && data.sollWidgetMode is string && data.sollWidgetMode.size() <= 8 && data.sollWidgetMode in ['go', 'come', 'both']
+        && data.pauseWatcherEnabled is bool
+        && data.pauseWatcherMode is string && data.pauseWatcherMode.size() <= 8 && data.pauseWatcherMode in ['go', 'come', 'both']
+        && data.keyboardMode is string && data.keyboardMode.size() <= 10 && data.keyboardMode in ['app', 'system']
+        && data.isSmoker is bool
+        && data.smokeMinutesPerBreak is number && data.smokeMinutesPerBreak >= 1 && data.smokeMinutesPerBreak <= 60
+        && data.appStyleMode is string && data.appStyleMode.size() <= 16 && data.appStyleMode in ['classic', 'asymmetric']
+        && data.appAsymIntensity is number && data.appAsymIntensity >= 0 && data.appAsymIntensity <= 100
+        && data.appHue is number && data.appHue >= 0 && data.appHue <= 360
+        && data.appLightness is number && data.appLightness >= 28 && data.appLightness <= 66
+        && data.selectedScribbles is list && data.selectedScribbles.size() <= 5
+        && (data.selectedScribbles.size() == 0 || (data.selectedScribbles[0] is string && data.selectedScribbles[0].size() <= 32))
+        && data.scribbleSizePct is number && data.scribbleSizePct >= 15 && data.scribbleSizePct <= 100
+        && data.appIconTheme is string && data.appIconTheme.size() <= 8 && data.appIconTheme in ['blue', 'rose']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: DayRecord
+    function isValidDayRecord(data, userId, dateKey) {
+      return data.keys().hasAll([
+          'ownerId', 'dateKey', 'status', 'sessions',
+          'smokeCount', 'smokeTotalMins', 'dayFinalized',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'dateKey', 'status', 'sessions',
+          'smokeCount', 'smokeTotalMins', 'dayFinalized',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidDateKey(data.dateKey)
+        && data.dateKey == dateKey
+        && data.status is string && data.status.size() <= 12 && data.status in ['work', 'vacation', 'sick', 'holiday', 'free']
+        && data.sessions is list && data.sessions.size() <= 20
+        && (data.sessions.size() == 0 || (data.sessions[0] is map && data.sessions[0].keys().hasOnly(['start', 'end'])))
+        && data.smokeCount is number && data.smokeCount >= 0 && data.smokeCount <= 50
+        && data.smokeTotalMins is number && data.smokeTotalMins >= 0 && data.smokeTotalMins <= 3000
+        && data.dayFinalized is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection 1: /users/{userId}
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserSettings(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserSettings(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update Settings & Preferences
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'userName', 'phrasesEnabled',
+            'phraseGreetingSelected', 'phraseFarewellSelected',
+            'phraseGreetingCustom', 'phraseFarewellCustom',
+            'sollHours', 'sollMinutes', 'weeklyHours',
+            'glzBaseHours', 'glzBaseDate',
+            'pauseNotifyEnabled', 'pauseNotifyLeadMins',
+            'sollWidgetEnabled', 'sollWidgetMode',
+            'pauseWatcherEnabled', 'pauseWatcherMode',
+            'keyboardMode', 'isSmoker', 'smokeMinutesPerBreak',
+            'appStyleMode', 'appAsymIntensity', 'appHue', 'appLightness',
+            'selectedScribbles', 'scribbleSizePct', 'appIconTheme',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Collection 2: /users/{userId}/days/{dateKey}
+      match /days/{dateKey} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && parentUserOwnedByRequester(userId);
+
+        allow list: if isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isValidDayRecord(incoming(), userId, dateKey)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserOwnedByRequester(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isValidDayRecord(incoming(), userId, dateKey)
+          && incoming().ownerId == existing().ownerId
+          && incoming().dateKey == existing().dateKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserOwnedByRequester(userId)
+          && (
+            // Action: Stamp / Edit Day Record
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'sessions', 'smokeCount', 'smokeTotalMins', 'dayFinalized', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && parentUserOwnedByRequester(userId);
+      }
+    }
+  }
+}
