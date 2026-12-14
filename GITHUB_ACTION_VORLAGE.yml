@@ -17,11 +17,8 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Web-App bauen & Android/Pixel-Watch-Projekt vorbereiten
-        run: |
-          npm install
-          npm run build
-          node prepare-android-wear.mjs
+      - name: Android- & Pixel-Watch-Projekt vorbereiten
+        run: node prepare-android-wear.mjs
 
       - name: Java 17 einrichten
         uses: actions/setup-java@v4

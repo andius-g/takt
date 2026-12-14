@@ -1,4 +1,4 @@
-// Erzeugt das native Android- & Pixel-Watch-Projekt (Wear OS) automatisch beim GitHub-Build
+// Erzeugt das native Android- & Pixel-Watch-Projekt (Wear OS) direkt aus den fertigen Web-Dateien
 import fs from 'fs';
 import path from 'path';
 
@@ -39,11 +39,18 @@ if (fs.existsSync(iconSrc)) {
   }
 }
 
-// Gebaute Web-App (dist/) offline in die Android-Smartphone-App kopieren
-const distDir = path.resolve('dist');
+// Fertige Web-App-Dateien offline in die Android-Smartphone-App kopieren
 const wwwDir = path.resolve('android-wear/mobile/src/main/assets/www');
-if (fs.existsSync(distDir)) {
-  fs.rmSync(wwwDir, { recursive: true, force: true });
-  fs.cpSync(distDir, wwwDir, { recursive: true });
+fs.rmSync(wwwDir, { recursive: true, force: true });
+fs.mkdirSync(wwwDir, { recursive: true });
+const webFiles = [
+  'index.html', 'stempeluhr-app.js', 'stempeluhr-app.css', 'manifest.webmanifest', 'sw.js',
+  'favicon_32.png', 'favicon_180.png', 'favicon_192.png', 'favicon_512.png',
+  'favicon_rose_32.png', 'favicon_rose_180.png', 'favicon_rose_192.png', 'favicon_rose_512.png'
+];
+for (const wf of webFiles) {
+  if (fs.existsSync(wf)) {
+    fs.copyFileSync(wf, path.join(wwwDir, wf));
+  }
 }
 console.log('Android & Pixel Watch Projekt erfolgreich vorbereitet.');

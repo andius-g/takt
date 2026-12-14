@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Stempeluhr & Wochenübersicht",
+  "short_name": "Stempeluhr",
+  "description": "Offline-fähige Zeiterfassungs-App mit Stempeluhr, Pixel Watch Ansicht, ArbZG-Pausenregel, Niedersachsen-Feiertagen, Gleitzeit-Ampel und DIN-A4-PDF-Export.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7ecec",
+  "theme_color": "#1b3d4f",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./favicon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./favicon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
