@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stempeluhr-v300';
+const CACHE_NAME = 'stempeluhr-v301';
 const PRECACHE = [
   './',
   './index.html',

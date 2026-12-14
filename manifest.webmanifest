@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Stempeluhr & Wochenübersicht",
   "short_name": "Stempeluhr",
-  "description": "Offline-fähige Zeiterfassungs-App mit Stempeluhr, Pixel Watch Ansicht, ArbZG-Pausenregel, Niedersachsen-Feiertagen, Gleitzeit-Ampel und DIN-A4-PDF-Export.",
+  "description": "Offline-fähige Zeiterfassungs-App mit Stempeluhr, Pixel Watch Steuerung, ArbZG-Pausenregel, Niedersachsen-Feiertagen, Gleitzeit-Ampel und DIN-A4-PDF-Export.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

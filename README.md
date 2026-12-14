@@ -1,15 +1,18 @@
-# Stempeluhr & Wochenübersicht (Sofort lauffähig auf GitHub Pages + Pixel Watch Build)
+# Stempeluhr & Wochenübersicht (Web-App + Android APK mit Pixel-Watch-Steuerung)
 
-Alle 17 Dateien in diesem ZIP liegen **flach ohne Unterordner** und sind **fertig vorkompiliert** – kein weißer Bildschirm mehr!
+Alle 17 Dateien in diesem ZIP liegen **flach ohne Unterordner** und sind **fertig vorkompiliert**.
 
-## 1. Sofort auf GitHub Pages nutzen (z. B. `andius-g.github.io/takt/`)
-1. ZIP auf dem Handy entpacken.
-2. Alle 17 Dateien bei GitHub hochladen (*Add file → Upload files*, bestehende `index.html` & `sw.js` einfach überschreiben) → **Commit changes**.
-3. Nach ca. 1 Minute deine GitHub-Pages-Seite neu laden (einmal komplett aktualisieren). Fertig!
-   - *(Hinweis für Google Cloud-Sync auf GitHub Pages: In der Firebase Console unter Authentication → Settings → Authorized domains einmalig `andius-g.github.io` eintragen. Lokal & offline funktioniert alles sofort ohne Einrichtung.)*
+## 1. Android-App direkt installieren (0 €, kein Play Store & keine Uhr-App nötig!)
+Die fertige `mobile-debug.apk` enthält die **Smartwatch-Spiegelung**:
+- **Statuskarte auf Handy & Pixel Watch** (mit deinem **7:58**-Icon & deiner App-Farbe) inkl. direkter Buttons **Kommen**, **Gehen** und **Feierabend**.
+- **Zuverlässiger Pausenwächter-Alarm (AlarmManager)**: Vibriert vor der 6:30h- und 9:45h-Grenze direkt am Handgelenk – auch wenn das Handy gesperrt in der Tasche liegt.
+- **Sekundengenaue Zeitstempel**: Tippst du auf der Uhr auf *Kommen*, *Gehen* oder *Feierabend*, wird exakt diese Uhrzeit gespeichert – auch im gesperrten Zustand.
 
-## 2. Native Android- & Pixel-Watch-App (`.apk` / `.aab`) auf GitHub bauen
-1. Im GitHub-Repository auf **Add file → Create new file** tippen.
-2. Als Dateinamen genau eintippen: **`.github/workflows/build.yml`**
-3. Inhalt aus **`GITHUB_ACTION_VORLAGE.yml`** einfügen → **Commit changes**.
-4. Oben auf den Tab **Actions** tippen → nach ~3 Minuten ganz unten unter **Artifacts** **`stempeluhr-android-und-pixel-watch`** herunterladen (`mobile-debug.apk`, `wear-debug.apk`, `mobile-release.aab`, `wear-release.aab` – alle mit deinem eigenen **7:58**-Icon!).
+### So baust du die .apk kostenlos auf GitHub:
+1. Alle 17 Dateien aus diesem ZIP bei GitHub hochladen (*Add file → Upload files*, vorhandene Dateien einfach überschreiben) → **Commit changes**.
+2. Falls noch nicht vorhanden: **Add file → Create new file** → Dateiname **`.github/workflows/build.yml`** → Inhalt aus **`GITHUB_ACTION_VORLAGE.yml`** einfügen → **Commit changes**.
+3. Oben auf den Tab **Actions** tippen → nach ca. 3 Minuten ganz unten unter **Artifacts** **`stempeluhr-android-und-pixel-watch`** herunterladen.
+4. Auf dem Android-Handy **`mobile-debug.apk`** antippen & installieren, beim ersten Start **Benachrichtigungen erlauben** – fertig! (In der *Watch*-App auf dem Handy prüfen, dass Benachrichtigungen für „Stempeluhr“ an die Pixel Watch gespiegelt werden.)
+
+## 2. Auch sofort im Browser / auf GitHub Pages nutzbar
+Nach dem Hochladen der 17 Dateien läuft die Web-App direkt unter deiner GitHub-Pages-Adresse (z. B. `andius-g.github.io/takt/`).
