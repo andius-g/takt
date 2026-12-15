@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Takt</string>
+    <string name="back_exit_hint">Nochmal Zurück zum Beenden</string>
+    <string name="offline_title">Keine Verbindung</string>
+    <string name="retry_button">Neu laden</string>
+</resources>
